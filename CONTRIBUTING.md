@@ -39,3 +39,14 @@ The default suite uses temporary databases, a local Git remote and a stand-in fo
 | [docs](docs) | User and operator guides. The MCP binary embeds [migration.md](docs/migration.md). |
 
 Run `gofmt` on changed Go files and include a regression test for behavior changes. Check both local and lab permissions when changing sharing. Update the relevant guide and keep the two READMEs aligned. Use fictional examples, including file paths and screenshots.
+
+## Commit messages
+
+Use Conventional Commits with a short scope. Write the subject in the imperative and choose a type that describes the change.
+
+```text
+feat(library): import references by DOI
+fix(mcp): retry queued records after reconnecting
+refactor(server): separate database access from HTTP handlers
+docs(setup): clarify the lab host requirements
+```
