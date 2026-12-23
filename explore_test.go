@@ -265,3 +265,17 @@ func TestLabExploration(t *testing.T) {
 		rejects(t, func() { call(host, analysis) })
 	}
 }
+
+func TestBriefSnapshot(t *testing.T) {
+	a := fixture(t, nil)
+	x := seedExploration(a)
+	board := Obj(a.explore(M{"op": "board"}, "web"))
+	brief := M{"op": "brief", "seed": x["seed"], "revision": board["revision"]}
+	compact := Obj(a.explore(brief, "web"))
+	require(t, compact["token"] != nil && !Has(compact, "matches"))
+	require(t, Has(Obj(a.explore(brief, "local")), "matches"))
+	full := Obj(a.explore(M{"op": "brief", "seed": x["seed"]}, "web"))
+	require(t, compact["token"] == full["token"])
+	a.explore(wire(M{"op": "access", "id": x["question"], "rev": 1, "archived": true}), "web")
+	rejects(t, func() { a.explore(brief, "web") })
+}

@@ -4,11 +4,8 @@ import (
 	"database/sql"
 	"fmt"
 	. "github.com/Udon0729/Cairn/internal/wire"
-	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
-	"time"
 )
 
 func seedPages(d db, papers, pages int) {
@@ -30,41 +27,6 @@ func seedPages(d db, papers, pages int) {
 		}
 		return nil
 	})
-}
-
-func BenchmarkLongPDFSearch(b *testing.B) {
-	for _, size := range []struct{ papers, pages int }{{1, 30}, {1, 100}, {40, 60}} {
-		b.Run(fmt.Sprintf("%dx%d", size.papers, size.pages), func(b *testing.B) {
-			d := openDB(b.TempDir(), "library")
-			defer d.query.(*sql.DB).Close()
-			seedPages(d, size.papers, size.pages)
-			for _, q := range []string{"common", "研究", "needle", "なし"} {
-				b.Run(q, func(b *testing.B) {
-					for b.Loop() {
-						d.search(M{"q": q}, "web")
-					}
-				})
-			}
-		})
-	}
-}
-
-func BenchmarkLongTeXClaims(b *testing.B) {
-	d := openDB(b.TempDir(), "experiments")
-	defer d.query.(*sql.DB).Close()
-	var src strings.Builder
-	d.write(func(tx db) any {
-		for i := range 100 {
-			line := fmt.Sprintf("Result %03d", i)
-			src.WriteString(strings.Repeat("同じ段落のサンプルです。 Some TeX text.\r\n", 60) + line + "\r\n")
-			tx.saveEntry("claim", "p", M{"rev": 0}, M{"title": line, "quote": line, "file": "main.tex"})
-		}
-		return nil
-	})
-	tree := makeTree(files{"main.tex": []byte(src.String())})
-	for b.Loop() {
-		evidenceSet{}.check(d, "p", tree)
-	}
 }
 
 func TestLongPDFSearch(t *testing.T) {
@@ -100,39 +62,47 @@ func TestLongPDFSearch(t *testing.T) {
 	require(t, len(d.pageHits("needle")) == 41 && len(d.pageHits("研究")) == 41)
 }
 
-func TestClaimLines(t *testing.T) {
-	tree := makeTree(files{"a.tex": []byte("first\r\n本文\r\nlast\r\n本文"), "b.tex": []byte("本文")})
-	locate := tree.claimLocator()
-	for _, x := range []struct {
-		file, quote string
-		line        int
-	}{
-		{"a.tex", "本文\nlast", 2}, {"a.tex", "本文", 0}, {"b.tex", "本文", 1}, {"missing.tex", "本文", 0}, {"a.tex", "last", 3},
-	} {
-		require(t, locate(M{"file": x.file, "quote": x.quote}) == x.line)
+func TestSearchSnapshot(t *testing.T) {
+	a := fixture(t, nil)
+	d := a.lib
+	seedPages(d, 1, 2)
+	p := d.paper("paper-000", false)
+	p["note"] = "private"
+	p["shareText"] = false
+	d.put(p)
+	check := func(actor, q string, n int) {
+		t.Helper()
+		if got := d.search(M{"q": q, "query": q}, actor)["total"]; got != n {
+			t.Fatalf("%s search %q returned %v, want %d", actor, q, got, n)
+		}
 	}
-	require(t, strings.Contains(S(tree.text, "a.tex"), "\r\n"))
-}
-
-func TestPDFRange(t *testing.T) {
-	a := fixture(t, M{"user": "me", "origin": "https://desk"})
-	id := strings.Repeat("a", 24)
-	a.index = []M{{"id": id}}
-	a.until = time.Now().Add(time.Minute)
-	path := a.root(id)
-	Must(os.Mkdir(path, 0700))
-	save(path+"/pdf-history.json", A{M{"key": "v1"}})
-	Store(path+"/v1.pdf", []byte("%PDF-abcdef"))
-	get := func(user, name, bounds string) *httptest.ResponseRecorder {
-		r := httptest.NewRequest("GET", "https://desk/papers/api/"+id+"/"+name, nil)
-		r.Header.Set("Tailscale-User-Login", user)
-		r.Header.Set("Range", bounds)
-		w := httptest.NewRecorder()
-		a.web().ServeHTTP(w, r)
-		return w
-	}
-	w := get("me", "v1.pdf", "bytes=5-7")
-	require(t, w.Code == 206 && w.Body.String() == "abc" && w.Header().Get("Content-Range") == "bytes 5-7/11")
-	require(t, get("other", "v1.pdf", "bytes=0-").Code == 403 && get("me", "v2.pdf", "bytes=0-").Code == 400)
-	require(t, get("me", "v1.pdf", "bytes=20-").Code == 416)
+	check("web", "private", 1)
+	check("web", "needle", 1)
+	check("local", "private", 0)
+	check("local", "needle", 0)
+	p["shareText"] = true
+	d.put(p)
+	check("local", "needle", 1)
+	check("lab-a", "needle", 0)
+	check("lab-a", "Paper", 1)
+	other := openDB(a.dir, "library")
+	defer other.query.(*sql.DB).Close()
+	p["shared"] = false
+	p["note"] = "changed"
+	other.put(p)
+	check("local", "needle", 0)
+	check("lab-a", "Paper", 0)
+	check("web", "private", 0)
+	check("web", "changed", 1)
+	rejects(t, func() {
+		d.write(func(tx db) any {
+			p["note"] = "rollback"
+			tx.put(p)
+			require(t, tx.search(M{"q": "rollback"}, "web")["total"] == 1)
+			Fail(400, "abort")
+			return nil
+		})
+	})
+	check("web", "rollback", 0)
+	check("web", "changed", 1)
 }

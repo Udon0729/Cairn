@@ -92,3 +92,17 @@ func TestRerunScope(t *testing.T) {
 	keys := idx.unseen(M{"runs": A{ref, ref}, "seen": A{"a/old"}})
 	require(t, len(keys) == 1 && keys[0] == "a/new")
 }
+
+func TestClaimLines(t *testing.T) {
+	tree := makeTree(files{"a.tex": []byte("first\r\n本文\r\nlast\r\n本文"), "b.tex": []byte("本文")})
+	locate := tree.claimLocator()
+	for _, x := range []struct {
+		file, quote string
+		line        int
+	}{
+		{"a.tex", "本文\nlast", 2}, {"a.tex", "本文", 0}, {"b.tex", "本文", 1}, {"missing.tex", "本文", 0}, {"a.tex", "last", 3},
+	} {
+		require(t, locate(M{"file": x.file, "quote": x.quote}) == x.line)
+	}
+	require(t, strings.Contains(S(tree.text, "a.tex"), "\r\n"))
+}

@@ -32,15 +32,11 @@ systemctl --user status papers
 journalctl --user -u papers -n 60
 .local/podman/bin/podman ps
 tailscale serve status
-CGO_ENABLED=0 .local/go/bin/go test ./...
-python3 test/sdk_test.py
 ```
 
-Run `CGO_ENABLED=0 .local/go/bin/go test -run '^$' -bench BenchmarkWorkspace -benchmem -count=3 .` for repeated reads of 2,000 papers, 5,000 runs in 250 studies and 1,200 exploration items. The benchmark varies search terms and starting points. It includes SQLite and server-side result construction. HTTP serialization, network transfer and rendering are separate costs. The first read after a database change also rebuilds the relevant in-memory index.
+For local checks, follow the [contributor guide](../CONTRIBUTING.md#run-the-checks). The default suite runs without a live CE installation.
 
-Run `CGO_ENABLED=0 .local/go/bin/go test -run '^$' -bench 'LongPDFSearch|LongTeXClaims' -benchmem .` to measure searches over synthetic 30- and 100-page papers, a 2,400-page library and a TeX file with 100 claims. These benchmarks exclude PDF extraction, browser rendering and network latency.
-
-Use `PAPERS_TEST_CE=1 CGO_ENABLED=0 .local/go/bin/go test -count=1 -run TestCE .` after building on a running CE installation. The tests create disposable CE projects, exercise the owner HTTP handler and MCP client, check Japanese builds, PDF previews, SyncTeX, library indexing and submission checks, then move their projects to CE trash. Git writes use a temporary file remote. The test databases live in temporary directories. Check the live Tailscale URL separately. Run `python3 test/browser.py` with Firefox installed for the [browser checks](../test/browser.js). It serves a temporary copy on loopback and uses a disposable profile.
+Use `PAPERS_TEST_CE=1 CGO_ENABLED=0 .local/go/bin/go test -count=1 -run TestCE .` after building on a running CE installation. The tests create disposable CE projects, exercise the owner HTTP handler and MCP client, check Japanese builds, PDF previews, SyncTeX, library indexing and submission checks, then move their projects to CE trash. Git writes use a temporary file remote. The test databases live in temporary directories. Check the live Tailscale URL separately.
 
 ## Upgrade an existing installation
 
