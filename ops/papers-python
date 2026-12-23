@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(dirname "$(readlink -f "$0")")
+export PYTHONPATH="$here/../sdk${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 "$@"

@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS revisions (id TEXT, rev INTEGER, scope TEXT, data TEXT, PRIMARY KEY(id,rev));
+CREATE TABLE IF NOT EXISTS suggestions (id TEXT PRIMARY KEY, data TEXT);
+CREATE TABLE IF NOT EXISTS reports (project TEXT, key TEXT PRIMARY KEY, data TEXT);

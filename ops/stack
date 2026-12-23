@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"/..
+P=.local/podman/bin/podman
+ce=docker.io/sharelatex/sharelatex:6.3.4
+mongo=docker.io/library/mongo:8.0
+redis=docker.io/library/redis:7.4
+ensure(){
+  local name=$1
+  shift
+  if "$P" container exists "$name"; then
+    "$P" start "$name"
+  else
+    "$P" run --pull=never -d --name "$name" --network papers-net "$@"
+  fi
+}
+case "${1:-start}" in
+  prepare)
+    if [[ -e "$HOME/.local/share/papers/config.json" ]]; then
+      echo "Already configured. Use start." >&2
+      exit 1
+    fi
+    for image in "$ce" "$mongo" "$redis"; do
+      "$P" pull --signature-policy="$PWD/ops/policy.json" "$image"
+    done
+    "$P" run --rm -v papers-tex:/usr/local/texlive --entrypoint bash "$ce" -ec '
+      tlmgr option repository https://ftp.jaist.ac.jp/pub/CTAN/systems/texlive/tlnet
+      tlmgr update --self
+      tlmgr install collection-langjapanese latexmk haranoaji luatexja collection-latexrecommended xkeyval etoolbox lualibs luatexbase luaotfload filehook everysel everyhook svn-prov ctex adobemapping'
+    .local/bin/cairn-server configure
+    ;;
+  start)
+    "$P" network exists papers-net || "$P" network create --internal papers-net
+    "$P" volume exists papers-tex
+    ensure papers-redis -v papers-redis:/data "$redis" redis-server --appendonly yes
+    ensure papers-mongo -v papers-mongo:/data/db "$mongo" --replSet overleaf --bind_ip_all --wiredTigerCacheSizeGB 0.35
+    for i in {1..30}; do
+      "$P" exec papers-mongo mongosh --quiet --eval 'if(!db.hello().setName)rs.initiate({_id:"overleaf",members:[{_id:0,host:"papers-mongo:27017"}]});quit(db.hello().isWritablePrimary?0:1)' && break
+      if [[ $i == 30 ]]; then exit 1; fi
+      sleep 2
+    done
+    ensure papers-ce --env-file "$HOME/.local/share/papers/ce.env" -p 127.0.0.1:18780:80 \
+      -v papers-ce:/var/lib/overleaf -v papers-tex:/usr/local/texlive:ro "$ce"
+    # The image links only the original TeX binaries into the compiler PATH.
+    # Japanese engines are installed later in the persistent TeX Live volume.
+    "$P" exec papers-ce bash -ec '
+      bindir=$(dirname "$(readlink -f "$(command -v kpsewhich)")")
+      for tool in platex pbibtex; do
+        if ! command -v "$tool" >/dev/null && [[ -x "$bindir/$tool" ]]; then
+          ln -s "$bindir/$tool" "/usr/local/bin/$tool"
+        fi
+      done'
+    curl -sf --retry 45 --retry-delay 2 --retry-all-errors http://127.0.0.1:18780/login -o /dev/null
+    ;;
+  activate)
+    "$P" exec -w /overleaf/services/web papers-ce node modules/server-ce-scripts/scripts/create-user.mjs --email=author@papers.example.org | .local/bin/cairn-server activate
+    ;;
+  stop)
+    "$P" stop -t 60 papers-ce
+    "$P" stop papers-redis papers-mongo
+    ;;
+  *) exit 2;;
+esac

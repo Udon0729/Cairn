@@ -1,0 +1,16 @@
+[Unit]
+Description=Cairn personal LaTeX workspace
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Projects/papers
+Environment=PATH=/run/wrappers/bin:/run/current-system/sw/bin
+UMask=0077
+ExecStartPre=/run/current-system/sw/bin/bash ops/stack start
+ExecStart=%h/Projects/papers/.local/bin/cairn-server
+Restart=on-failure
+RestartSec=15
+TimeoutStartSec=240
+
+[Install]
+WantedBy=default.target

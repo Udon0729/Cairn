@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#fae6e3" />
+    <title>研究探索 · Cairn</title>
+    <link rel="icon" type="image/svg+xml" href="mark.svg?v=cairn" />
+    <link rel="apple-touch-icon" href="icon.png?v=cairn-flat" />
+    <link rel="manifest" href="manifest.webmanifest?v=cairn-flat" />
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preload" href="ridge.svg" as="image" />
+    <link rel="stylesheet" href="explore.css" />
+    <link rel="modulepreload" href="source.js" />
+    <script type="module" blocking="render" src="explore.js"></script>
+  </head>
+  <body data-space="explore">
+    <div class="panorama" aria-hidden="true"><div class="range"></div></div>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="./"><img width="22" height="22" src="mark.svg" alt="" />Cairn</a>
+        <nav id="sections" aria-label="Cairn"></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1 data-label="Discovery">研究探索</h1>
+        <div class="actions">
+          <button class="icon" data-act="reload" aria-label="更新">
+            <img src="icons/refresh-cw.svg" alt="" />
+          </button>
+          <button data-new="question">問いを追加</button>
+          <button class="primary" data-new="method">
+            <img src="icons/plus.svg" alt="" />要素を追加
+          </button>
+        </div>
+      </div>
+      <p role="status" id="notice"></p>
+      <div id="context"></div>
+      <div id="workspace">
+        <section id="catalog" aria-label="探索の起点">
+          <div class="tabs"></div>
+          <label class="search"
+            ><img src="icons/search.svg" alt="" /><input
+              id="filter"
+              type="search"
+              aria-label="探索を絞り込む"
+              placeholder="問い・能力・出典を検索"
+          /></label>
+          <div id="results"></div>
+          <details id="inbox" hidden></details>
+        </section>
+        <section id="detail" aria-label="詳細" tabindex="-1"></section>
+      </div>
+    </main>
+    <dialog aria-labelledby="title"></dialog>
+  </body>
+</html>

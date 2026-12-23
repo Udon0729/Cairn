@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# stdin is a source ZIP. Only the finished PDF goes to stdout.
+set -euo pipefail
+cd "$(dirname "$0")"/..
+case "$1" in
+  platex) engine=-pdfdvi ;;
+  pdflatex) engine=-pdf ;;
+  lualatex) engine=-lualatex ;;
+  xelatex) engine=-xelatex ;;
+  *) exit 2 ;;
+esac
+exec .local/podman/bin/podman run --rm --log-driver=none --pull=never -i --network=none \
+  --read-only --user=65534:65534 --cap-drop=all --security-opt=no-new-privileges \
+  --pids-limit=96 --memory=1500m --timeout=100 --ulimit=fsize=134217728:134217728 \
+  --tmpfs=/tmp:rw,nosuid,nodev,noexec,size=512m,mode=1777 \
+  -e HOME=/tmp -e TEXMFVAR=/tmp/texmf-var -v papers-tex:/usr/local/texlive:ro \
+  --entrypoint /bin/sh docker.io/sharelatex/sharelatex:6.3.4 -ec '
+    cd /tmp
+    cat > input.zip
+    mkdir source
+    cd source
+    unzip -qq ../input.zip
+    rm -f papers-preview.pdf
+    if [ "$1" = -pdfdvi ]; then
+      PATH="$(dirname "$(readlink -f "$(command -v kpsewhich)")"):$PATH"
+      export PATH
+      find . -type f \( -iname "*.pdf" -o -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) -exec extractbb {} \;
+      cat > /tmp/platex.rc << "RC"
+$latex = "platex -kanji=utf8 %O %S";
+$bibtex = "pbibtex -kanji=utf8 %O %B";
+$dvipdf = "dvipdfmx %O -o %D %S";
+RC
+      set -- "$1" "$2" -r /tmp/platex.rc
+    fi
+    main="$2"
+    engine="$1"
+    shift 2
+    latexmk -norc "$@" "$engine" -no-shell-escape -halt-on-error -interaction=nonstopmode \
+      -file-line-error -jobname=papers-preview "./$main" > /tmp/latex.log 2>&1 || {
+        tail -n 35 /tmp/latex.log >&2
+        exit 1
+      }
+    cat papers-preview.pdf
+  ' preview "$engine" "$2"

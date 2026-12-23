@@ -1,0 +1,247 @@
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+header,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px;
+}
+
+header {
+  min-height: calc(42px + env(safe-area-inset-top));
+}
+
+h1 {
+  font: 700 14.5px/1 var(--mono);
+  color: var(--pink);
+}
+
+#back {
+  color: var(--accent);
+  font: 700 13px/1 var(--mono);
+  border-right: 1px solid var(--line);
+  padding-right: 10px;
+}
+
+#versions {
+  max-width: 320px;
+  margin-left: auto;
+  height: 30px;
+  padding: 3px 8px;
+  font-size: 12.5px;
+}
+
+header a {
+  white-space: nowrap;
+}
+
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+  gap: var(--gap);
+  padding: 8px 10px;
+  min-height: 0;
+}
+
+main[hidden] {
+  display: none;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.tools {
+  min-height: 42px;
+  padding: 6px 10px;
+  gap: 6px;
+  background: var(--mantle);
+  border-bottom: 1px solid var(--line);
+}
+
+.tools select,
+.tools input,
+.tools button {
+  min-width: 0;
+  font-size: 13px;
+  padding: 5px 9px;
+  min-height: 32px;
+}
+
+.tools select {
+  flex: 1;
+}
+
+.tools button {
+  flex-shrink: 0;
+}
+
+.tools input {
+  width: 64px;
+  text-align: center;
+  font-family: var(--mono);
+}
+
+#page {
+  width: 54px;
+}
+
+#smaller {
+  margin-left: auto;
+}
+
+#lines,
+#scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+}
+
+#lines button {
+  font: 13.5px/1.55 var(--mono);
+  padding: 4px 10px 4px 4.5em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: block;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  width: 100%;
+  position: relative;
+  min-height: 28px;
+}
+
+#lines button:hover:not(:disabled) {
+  background: var(--select);
+}
+
+#lines button::before {
+  content: attr(data-line);
+  position: absolute;
+  left: 0;
+  width: 3.6em;
+  text-align: right;
+  color: var(--faint);
+}
+
+#lines .current {
+  background: var(--select);
+  box-shadow: inset 3px 0 0 var(--pink);
+}
+
+#scroll {
+  background: var(--crust);
+  padding: 12px;
+}
+
+#sheet {
+  max-width: 980px;
+  margin: auto;
+  position: relative;
+  background: #ffffff;
+  border-radius: 3px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+
+canvas {
+  width: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+#marker {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(245, 194, 231, 0.35);
+  outline: 2px solid var(--pink);
+  min-height: 6px;
+  min-width: 6px;
+}
+
+#pdf button:not(#fit) {
+  min-width: 32px;
+  font-size: 16px;
+}
+
+#total {
+  white-space: nowrap;
+  font: 600 12.5px/1 var(--mono);
+  color: var(--subtext);
+}
+
+body > #status {
+  margin: 0;
+  background: var(--mantle);
+  color: var(--subtext);
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+  font: 600 12px/1.4 var(--mono);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 760px) {
+  main {
+    grid-template-columns: 100%;
+    grid-template-rows: minmax(0, 42%) minmax(0, 58%);
+    padding: 6px;
+    gap: 6px;
+  }
+  header {
+    min-height: calc(46px + env(safe-area-inset-top));
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  #back {
+    font-size: 12px;
+    padding-right: 6px;
+    gap: 4px;
+  }
+  h1 {
+    font-size: 13px;
+  }
+  .tools {
+    padding: 5px 6px;
+    gap: 4px;
+  }
+  .tools select,
+  .tools input,
+  #versions {
+    font-size: 16px;
+  }
+  #versions {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+  #lines button {
+    padding-left: 3.9em;
+  }
+  #lines button::before {
+    width: 3.2em;
+  }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  main {
+    grid-template-columns: minmax(0, 47%) minmax(0, 1fr);
+    grid-template-rows: 100%;
+  }
+}

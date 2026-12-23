@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+host=$1
+source ops/lab-hosts
+[[ $host =~ ^[a-z0-9-]+$ && -n ${allowed[$host]:-} ]]
+[[ $LAB_UID =~ ^[0-9]+$ && $LAB_USER =~ ^[a-z0-9_-]+$ && $LAB_JUMP =~ ^[a-zA-Z0-9_-]+$ ]]
+read -r id </proc/sys/kernel/random/uuid
+name=papers-${id//-/}.sock
+# A fresh socket per connection avoids reusing stale forwarding paths.
+exec ssh -a -T -n -o BatchMode=yes -o ControlPath=none -o StrictHostKeyChecking=yes \
+  -o ConnectTimeout=12 -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+  -o "ProxyCommand=ssh -a -o BatchMode=yes -o ControlPath=none -o StrictHostKeyChecking=yes -o ConnectTimeout=12 -W %h:%p $LAB_JUMP" \
+  -R "/run/user/$LAB_UID/$name:$XDG_RUNTIME_DIR/papers/$host.sock" "$LAB_USER@$host" \
+  "test \"\$(hostname -s)\" = '$host' && test \"\$(id -u)\" = '$LAB_UID' && test \"\$(id -un)\" = '$LAB_USER' && cd && exec .local/share/papers-lab/client/cairn-mcp --lab relay '$name'"

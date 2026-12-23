@@ -1,0 +1,16 @@
+# Sourced by the installer and SSH relay. Use the same short names as the server.
+hosts=()
+declare -A allowed=()
+while IFS= read -r name || [[ -n $name ]]; do
+  [[ -n $name ]] || continue
+  if [[ ! $name =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ || $name =~ ^(web|agent|local)$ || -n ${allowed[$name]:-} ]]; then
+    echo "Invalid or duplicate hostname in .local/lab-hosts" >&2
+    exit 1
+  fi
+  allowed[$name]=1
+  hosts+=("$name")
+done < .local/lab-hosts
+if (( ! ${#hosts[@]} )); then
+  echo "Add a lab hostname to .local/lab-hosts first" >&2
+  exit 1
+fi

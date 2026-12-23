@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#fae6e3" />
+    <title>PDF 履歴・比較 · Cairn</title>
+    <link rel="icon" type="image/svg+xml" href="mark.svg?v=cairn" />
+    <link rel="apple-touch-icon" href="icon.png?v=cairn-flat" />
+    <link rel="manifest" href="manifest.webmanifest?v=cairn-flat" />
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="versions.css" />
+    <link rel="modulepreload" href="source.js" />
+    <link rel="modulepreload" href="pixels.js" />
+    <script type="module" blocking="render" src="versions.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a id="back" href="./"><img src="icons/arrow-left.svg" alt="" />原稿に戻る</a>
+        <h1>PDF 履歴・比較</h1>
+        <span id="title"></span>
+      </div>
+    </header>
+    <main>
+      <section class="controls" hidden>
+        <div id="choices">
+          <div class="choice" id="base">
+            <label for="before">旧版</label
+            ><select id="before"></select>
+            <a id="downloadBefore" title="旧版を保存" aria-label="旧版を保存"
+              ><img src="icons/download.svg" alt=""
+            /></a>
+          </div>
+          <div class="choice">
+            <label for="after">新版</label
+            ><select id="after"></select>
+            <a id="downloadAfter" title="選択した版を保存" aria-label="選択した版を保存"
+              ><img src="icons/download.svg" alt=""
+            /></a>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div id="modes" role="group" aria-label="表示方法">
+            <button data-mode="single"><img src="icons/file-text.svg" alt="" />単独</button>
+            <button data-mode="split"><img src="icons/columns-2.svg" alt="" />左右比較</button>
+            <button data-mode="diff"><img src="icons/blend.svg" alt="" />差分</button>
+          </div>
+          <div class="pages">
+            <button id="prev" aria-label="前のページ">
+              <img src="icons/chevron-left.svg" alt="" />
+            </button>
+            <input
+              type="number"
+              id="page"
+              min="1"
+              value="1"
+              inputmode="numeric"
+              aria-label="ページ番号"
+            />
+            <span id="total"></span>
+            <button id="next" aria-label="次のページ">
+              <img src="icons/chevron-right.svg" alt="" />
+            </button>
+          </div>
+          <div class="zoom">
+            <button id="out" aria-label="縮小"><img src="icons/zoom-out.svg" alt="" /></button>
+            <button id="fit" title="幅に合わせる">100%</button>
+            <button id="in" aria-label="拡大"><img src="icons/zoom-in.svg" alt="" /></button>
+          </div>
+        </div>
+      </section>
+      <div class="context">
+        <div id="legend" hidden><span>旧版のみ</span><span>新版のみ</span></div>
+        <a id="sync" hidden>SyncTeX ↗</a>
+        <button id="jump" hidden>次の差分</button>
+        <div role="status" id="statusText">履歴を読み込んでいます…</div>
+      </div>
+      <div id="viewport" tabindex="0" aria-label="PDF プレビュー"><div id="sheets"></div></div>
+    </main>
+  </body>
+</html>

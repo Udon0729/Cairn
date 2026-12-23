@@ -1,0 +1,17 @@
+[Unit]
+Description=Cairn experiment link to %i
+After=papers.service
+Wants=papers.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Projects/papers
+Environment=PATH=/run/wrappers/bin:/run/current-system/sw/bin
+EnvironmentFile=%h/.config/papers-lab.env
+UMask=0077
+ExecStart=/run/current-system/sw/bin/bash ops/lab-link %i
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=default.target

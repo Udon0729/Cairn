@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#fae6e3" />
+    <title>文献ライブラリ · Cairn</title>
+    <link rel="icon" type="image/svg+xml" href="mark.svg?v=cairn" />
+    <link rel="apple-touch-icon" href="icon.png?v=cairn-flat" />
+    <link rel="manifest" href="manifest.webmanifest?v=cairn-flat" />
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preload" href="ridge.svg" as="image" />
+    <link rel="stylesheet" href="library.css" />
+    <link rel="modulepreload" href="source.js" />
+    <link rel="modulepreload" href="alpha.js" />
+    <script type="module" blocking="render" src="library.js"></script>
+  </head>
+  <body data-space="library">
+    <div class="panorama" aria-hidden="true"><div class="range"></div></div>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="./"><img width="22" height="22" src="mark.svg" alt="" />Cairn</a>
+        <nav id="sections" aria-label="Cairn"></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1 data-label="Library">文献ライブラリ</h1>
+        <a id="back" href="./" hidden><img src="icons/arrow-left.svg" alt="" />参考文献</a>
+        <button class="primary disclosure" aria-expanded="false" aria-controls="bar">文献を追加</button>
+      </div>
+      <section id="bar">
+        <div>
+          <button id="manual">手入力</button
+          ><label class="btn"
+            >PDF から<input type="file" accept="application/pdf" id="local" class="fileInput"
+          /></label>
+        </div>
+        <form id="lookup">
+          <input
+            aria-label="DOI・arXiv ID・alphaXiv URL"
+            placeholder="DOI・arXiv ID・alphaXiv URL"
+            required
+            maxlength="500"
+          /><button class="primary">書誌を取得</button>
+        </form>
+        <small>識別子を arXiv または Crossref に送ります。ローカルの PDF はこのサーバーで解析します。</small>
+      </section>
+      <nav class="modes">
+        <button id="mine" aria-pressed="true">ライブラリ</button
+        ><button id="feeds" aria-pressed="false">新着を探す</button
+        ><button id="alphaTab" aria-pressed="false">alphaXiv</button>
+        <a class="export" href="api/library/export.bib" download="papers.bib">BibTeX <img src="icons/download.svg" alt="を保存" /></a>
+      </nav>
+      <p id="messageBox" role="status"></p>
+      <div id="catalog">
+        <div id="controls">
+          <input
+            id="searchTerm"
+            type="search"
+            placeholder="タイトル・著者・タグ・メモ・PDF 本文"
+            aria-label="検索"
+          />
+          <select id="filter" aria-label="絞り込み">
+            <option value="">すべて</option>
+            <option>未読</option>
+            <option>読書中</option>
+            <option>読了</option>
+            <option>重要</option>
+            <option>引用予定</option>
+            <option>保管</option>
+          </select>
+        </div>
+        <div id="count" role="status"></div>
+        <div id="noPapers" class="empty" hidden></div>
+        <section id="cards"></section>
+        <button id="more" hidden>さらに表示</button>
+      </div>
+      <div id="alpha" hidden>
+        <h3>alphaXiv MCP の検索結果をインポート</h3>
+        <p class="muted">
+          Agent には「alphaXiv で検索して、選んだ論文を cairn-local
+          に登録して」と依頼できます。手動で選ぶ場合は検索結果または論文 URL を貼り付けてください。
+        </p>
+        <textarea
+          rows="4"
+          id="results"
+          maxlength="150000"
+          aria-label="alphaXiv の検索結果"
+          placeholder="https://www.alphaxiv.org/abs/…"
+        ></textarea>
+        <p class="muted">
+          ブラウザ内で arXiv ID を抽出します。候補を選ぶと、その ID を arXiv に送り書誌情報を取得します。
+        </p>
+        <div id="choices"></div>
+      </div>
+      <div id="watch" hidden>
+        <form id="subscribe">
+          <input
+            placeholder="例　speech recognition"
+            aria-label="監視キーワード"
+            maxlength="100"
+            required
+          /><button class="primary">監視を追加</button>
+        </form>
+        <p class="muted">
+          登録した語句を約6時間ごとに arXiv
+          へ送り、最新10件を表示します。文献は選んだものだけ保存します。
+        </p>
+        <div id="watches"></div>
+      </div>
+    </main>
+    <dialog id="panel">
+      <div class="heading2">
+        <h2 id="heading"></h2>
+        <button class="icon" id="close" aria-label="閉じる"><img src="icons/x.svg" alt=""></button>
+      </div>
+      <p id="info" role="status"></p>
+      <section id="view"></section>
+      <form id="record" hidden>
+        <label>タイトル<textarea name="title" rows="2" maxlength="2000" required></textarea></label>
+        <label
+          >著者（複数人は and で区切る）<textarea name="authors" rows="2" maxlength="20000"></textarea>
+        </label>
+        <div class="pair">
+          <label>出版年<input name="year" inputmode="numeric" pattern="[0-9]{4}" /></label
+          ><label>引用キー<input name="key" placeholder="自動生成" maxlength="100" /></label>
+        </div>
+        <div class="pair">
+          <label
+            >種別<select name="type">
+              <option value="article">論文</option>
+              <option value="inproceedings">会議録</option>
+              <option value="book">書籍</option>
+              <option value="misc">その他</option>
+            </select></label
+          ><label>掲載誌・会議名<input name="venue" /></label>
+        </div>
+        <div class="pair">
+          <label>DOI<input name="doi" /></label><label>arXiv ID<input name="arxiv" /></label>
+        </div>
+        <label>タグ<input name="tags" placeholder="機械学習 音声認識" maxlength="500" /></label>
+        <div class="pair">
+          <label
+            >進捗<select name="state">
+              <option>未読</option>
+              <option>読書中</option>
+              <option>読了</option>
+              <option>引用予定</option>
+            </select></label
+          ><label class="check"><input type="checkbox" name="star" />重要</label>
+        </div>
+        <label>個人メモ<textarea name="note" rows="4" maxlength="20000"></textarea></label>
+        <label>関連する文献（複数選択可）<select multiple name="links" size="3"></select></label>
+        <details>
+          <summary>抄録・巻・ページを編集</summary>
+          <label>抄録<textarea name="abstract" rows="5"></textarea></label>
+          <div class="pair">
+            <label>巻<input name="volume" /></label><label>ページ<input name="pages" /></label>
+          </div>
+        </details>
+        <label class="check"
+          ><input type="checkbox" name="shared" />MCP に書誌・タグ・要約を共有して要約の保存を許可</label
+        >
+        <label class="check"><input type="checkbox" name="shareText" />PDF 本文も MCP に共有</label>
+        <small
+          >共有した情報は Agent が使うモデルに送信される場合があります。個人メモは共有しません。</small
+        >
+        <p id="attachment"></p>
+        <button class="primary" id="save">保存</button>
+      </form>
+    </dialog>
+  </body>
+</html>

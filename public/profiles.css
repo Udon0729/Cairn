@@ -1,0 +1,146 @@
+header .wrap h1 {
+  font-size: 15px;
+  margin-right: auto;
+}
+
+#back {
+  color: var(--accent);
+  font: 700 13px/1 var(--mono);
+  border-right: 1px solid var(--line);
+  padding-right: 12px;
+}
+
+#new {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+main.wrap {
+  max-width: 920px;
+  padding: 14px 0 60px;
+}
+
+h2 {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+main p,
+article,
+main a,
+fieldset {
+  overflow-wrap: anywhere;
+}
+
+main p {
+  font-size: 14px;
+  margin: 8px 0;
+  white-space: pre-line;
+}
+
+.note {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  padding: 11px 14px;
+  border-radius: var(--radius);
+  color: var(--subtext);
+}
+
+article,
+fieldset {
+  background: var(--surface);
+  padding: 15px 17px;
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+
+fieldset {
+  display: grid;
+  gap: 12px;
+}
+
+.actions {
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+article a {
+  color: var(--accent);
+  display: inline;
+}
+
+article label.check {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  display: flex;
+}
+
+article b {
+  font-size: 15px;
+  display: block;
+  margin-top: 6px;
+}
+
+blockquote {
+  font-size: 13.5px;
+  white-space: pre-wrap;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 7px 12px;
+  margin: 10px 0;
+  background: var(--mantle);
+}
+
+#conditions {
+  min-width: 0;
+}
+
+#draft {
+  display: block;
+}
+
+#draft > .pair {
+  margin-bottom: 14px;
+}
+
+details {
+  margin: 12px 0;
+}
+
+#versions {
+  margin-top: 12px;
+}
+
+#notice {
+  color: var(--red);
+  background: rgba(243, 139, 168, 0.12);
+  border: 1px solid rgba(243, 139, 168, 0.35);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+
+#notice:empty {
+  display: none;
+}
+
+#draft fieldset:first-child .copySource {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  article,
+  fieldset {
+    padding: 13px;
+  }
+  .pair {
+    grid-template-columns: 100%;
+  }
+  #draft > .pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

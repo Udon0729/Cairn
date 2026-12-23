@@ -1,0 +1,10 @@
+{
+  "default": [{"type":"reject"}],
+  "transports": {
+    "docker": {
+      "docker.io/sharelatex/sharelatex":[{"type":"insecureAcceptAnything"}],
+      "docker.io/library/mongo":[{"type":"insecureAcceptAnything"}],
+      "docker.io/library/redis":[{"type":"insecureAcceptAnything"}]
+    }
+  }
+}

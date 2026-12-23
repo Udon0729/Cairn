@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Run once per shared home, from the repository root after checking the SSH aliases.
+set -euo pipefail
+source "$HOME/.config/papers-lab.env"
+source ops/lab-hosts
+host=${hosts[0]}
+[[ $LAB_UID =~ ^[0-9]+$ && $LAB_USER =~ ^[a-z0-9_-]+$ && $LAB_JUMP =~ ^[a-zA-Z0-9_-]+$ ]]
+installer=$(cat <<'REMOTE'
+set -euo pipefail
+umask 077
+hostname; id -un; pwd
+root="$HOME/.local/share/papers-lab"
+mkdir -p "$root" "$HOME/.local/bin"
+test "$(stat -c %a "$root")" = 700 && test ! -L "$root" || exit 1
+new=$(mktemp -d "$root/release.XXXXXXXX")
+tar -xf - -C "$new"
+test -x "$new/cairn-mcp"
+"$new/cairn-mcp" --lab pending >/dev/null
+link="$HOME/.local/bin/cairn-lab"
+if [[ -e "$link" || -L "$link" ]]; then
+  [[ $(readlink "$link") == "$root/client/cairn-mcp" ]]
+fi
+if [[ -e "$root/client" ]]; then
+  [[ $(readlink "$root/client") == "$root"/release.* ]]
+fi
+for version in 3.10 3.12; do
+  site="$HOME/.local/lib/python$version/site-packages"
+  if [[ -d "$site" ]]; then
+    if [[ -e "$site/papers.py" || -L "$site/papers.py" ]]; then
+      test "$(readlink "$site/papers.py")" = "$root/client/sdk/papers.py"
+    elif [[ -e "$site/papers" ]]; then
+      echo "Existing papers package in $site" >&2
+      exit 1
+    fi
+  fi
+done
+chmod 700 "$new/cairn-mcp"
+# Keep already running Python jobs and existing lab launchers connected.
+if [[ -x "$root/client/papers-mcp" ]]; then
+  ln -s cairn-mcp "$new/papers-mcp"
+fi
+ln -s "$new" "$new.link"
+mv -T "$new.link" "$root/client"
+ln -s "$root/client/cairn-mcp" "$new.cli"
+mv -T "$new.cli" "$link"
+for version in 3.10 3.12; do
+  site="$HOME/.local/lib/python$version/site-packages"
+  if [[ -d "$site" && ! -L "$site/papers.py" ]]; then
+    ln -s "$root/client/sdk/papers.py" "$site/papers.py"
+  fi
+done
+REMOTE
+)
+# Keep stdin for the tar stream. The quoted remote script has no single quotes.
+[[ $installer != *"'"* ]]
+tar -cf - cairn-local/migration.md cairn-local/verify-migration.py sdk/papers.py -C .local lab-hosts -C bin cairn-mcp | ssh -T -a -o BatchMode=yes -o StrictHostKeyChecking=yes \
+  -o "ProxyCommand=ssh -a -o BatchMode=yes -o StrictHostKeyChecking=yes -W %h:%p $LAB_JUMP" "$LAB_USER@$host" \
+  "test \"\$(hostname -s)\" = '$host' && test \"\$(id -un)\" = '$LAB_USER' && test \"\$(id -u)\" = '$LAB_UID' && cd && bash -c '$installer'"

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#fae6e3" />
+    <title>研究ダッシュボード · Cairn</title>
+    <link rel="icon" type="image/svg+xml" href="mark.svg?v=cairn" />
+    <link rel="apple-touch-icon" href="icon.png?v=cairn-flat" />
+    <link rel="manifest" href="manifest.webmanifest?v=cairn-flat" />
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preload" href="ridge.svg" as="image" />
+    <link rel="stylesheet" href="research.css" />
+    <link rel="modulepreload" href="source.js" />
+    <script type="module" blocking="render" src="research.js"></script>
+  </head>
+  <body data-space="research">
+    <div class="panorama" aria-hidden="true"><div class="range"></div></div>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="./"><img width="22" height="22" src="mark.svg" alt="" />Cairn</a>
+        <nav id="sections" aria-label="Cairn"></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1 data-label="Research">研究<wbr />ダッシュボード</h1>
+        <button id="push"><img alt="" src="icons/bell.svg" />通知設定</button>
+      </div>
+      <p id="notice" role="status"></p>
+      <div class="filters">
+        <label
+          ><img src="icons/search.svg" alt="" /><input
+            id="q"
+            type="search"
+            maxlength="200"
+            aria-label="実験を検索"
+            placeholder="実験・手法・実行 ID を検索"
+        /></label>
+        <select id="project" aria-label="原稿">
+          <option value="">すべての原稿</option>
+          <option value="-">原稿未指定</option>
+        </select>
+        <select id="host" aria-label="実行ホスト">
+          <option value="">全ホスト</option>
+        </select>
+      </div>
+      <div id="cards" aria-label="実行の絞り込み"></div>
+      <div id="switcher" role="group" aria-label="表示を選択">
+        <button id="showRuns" aria-pressed="true">実行一覧</button>
+        <button id="showAlerts" aria-pressed="false">通知 <span id="badge"></span></button>
+      </div>
+      <div class="layout">
+        <section>
+          <div class="topline">
+            <h2 id="resultTitle">実行一覧</h2>
+            <select id="view" aria-label="実行の状態"></select>
+          </div>
+          <div id="results" class="surface">読み込み中…</div>
+          <div id="pages" class="pages"></div>
+          <p class="note">
+            完了した実行の「確認」から分析状況と原稿への反映状況を記録できます。未分析と未反映の件数には重複があります。
+          </p>
+        </section>
+        <section>
+          <div class="topline">
+            <h2>通知 <span id="unread"></span></h2>
+            <button id="seen">すべて既読</button>
+          </div>
+          <div id="inbox" class="surface"></div>
+          <div id="historyPages" class="pages"></div>
+          <div class="surface" id="peers"></div>
+          <p class="note">通知は全実験が対象です。実行の状態は最後に同期した記録に基づきます。</p>
+        </section>
+      </div>
+    </main>
+    <dialog id="panel">
+      <div class="heading2">
+        <h2 id="title"></h2>
+        <button class="icon" id="close" aria-label="閉じる">
+          <img alt="" src="icons/x.svg" />
+        </button>
+      </div>
+      <div id="content"></div>
+      <p role="status" id="feedback"></p>
+    </dialog>
+  </body>
+</html>

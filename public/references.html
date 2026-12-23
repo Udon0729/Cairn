@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#fae6e3" />
+    <title>参考文献 · Cairn</title>
+    <link rel="icon" type="image/svg+xml" href="mark.svg?v=cairn" />
+    <link rel="apple-touch-icon" href="icon.png?v=cairn-flat" />
+    <link rel="manifest" href="manifest.webmanifest?v=cairn-flat" />
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="references.css" />
+    <link rel="modulepreload" href="source.js" />
+    <link rel="modulepreload" href="bibtex.js" />
+    <script type="module" blocking="render" src="references.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a href="./" id="back"><img src="icons/arrow-left.svg" alt="" />原稿に戻る</a>
+        <h1>参考文献</h1>
+        <a id="shelf" href="library.html">ライブラリ</a>
+        <button id="add" class="primary" disabled>＋ 文献を追加</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <p id="status" role="status">引用と文献を照合しています…</p>
+      <div id="filters"></div>
+      <input
+        type="search"
+        id="query"
+        aria-label="文献検索"
+        placeholder="引用キー・著者・タイトル・出版年・DOI で検索"
+      />
+      <p class="muted">
+        全 .tex ファイルを照合します。独自マクロや外部の文献データは手動で確認してください。
+      </p>
+      <details hidden id="alerts"><summary>検査できなかった箇所</summary></details>
+      <section id="library"></section>
+      <button id="more" hidden>さらに表示</button>
+    </main>
+    <dialog>
+      <div class="heading2">
+        <h2 id="title"></h2>
+        <button class="icon" id="close" aria-label="閉じる">✕</button>
+      </div>
+      <form>
+        <label>保存先<select id="target"></select></label>
+        <small id="newFile" hidden
+          >新規ファイルです。承認後に原稿から references.bib を読み込んでください。</small
+        >
+        <label
+          >BibTeX<textarea rows="10" id="raw" autocapitalize="off" spellcheck="false"></textarea>
+        </label>
+        <p id="feedback" role="status" class="error"></p>
+        <small>変更は差分を確認してから別原稿として承認できます。現在の原稿は変わりません。</small>
+        <div class="actions">
+          <button class="primary" id="submit">修正案を作成</button>
+          <button type="button" class="error" id="remove" hidden>削除案を作成</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

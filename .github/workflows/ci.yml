@@ -1,0 +1,38 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+      - name: Scan Git history
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
+          "$(go env GOPATH)/bin/gitleaks" git --redact=100 .
+      - name: Verify Go modules and build both binaries
+        run: |
+          go mod verify
+          ops/build
+          go vet ./...
+          go test -count=1 ./...
+      - name: Check the SDK and Git synchronization
+        run: |
+          python3 test/sdk_test.py
+          python3 test/git-sync-plan.py
+          bash test/lab.sh
+      - name: Run browser checks in Firefox
+        run: |
+          python3 -I ops/assets.py
+          python3 test/browser.py
