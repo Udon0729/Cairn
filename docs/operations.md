@@ -36,13 +36,13 @@ tailscale serve status
 
 For local checks, follow the [contributor guide](../CONTRIBUTING.md#run-the-checks). The default suite runs without a live CE installation.
 
-Use `PAPERS_TEST_CE=1 CGO_ENABLED=0 .local/go/bin/go test -count=1 -run TestCE .` after building on a running CE installation. The tests create disposable CE projects, exercise the owner HTTP handler and MCP client, check Japanese builds, PDF previews, SyncTeX, library indexing and submission checks, then move their projects to CE trash. Git writes use a temporary file remote. The test databases live in temporary directories. Check the live Tailscale URL separately.
+Use `PAPERS_TEST_CE=1 CGO_ENABLED=0 .local/go/bin/go test -count=1 -run TestCE ./internal/server` after building on a running CE installation. The tests create disposable CE projects, exercise the owner HTTP handler and MCP client, check Japanese builds, PDF previews, SyncTeX, library indexing and submission checks, then move their projects to CE trash. Git writes use a temporary file remote. The test databases live in temporary directories. Check the live Tailscale URL separately.
 
 ## Upgrade an existing installation
 
 1. Verify a backup and finish pending Git operations. Keep the data directory and CE volumes. Save the current binaries, units and configuration privately.
 2. Follow the [build steps](../README.md#set-up-a-new-host) through `ops/build` in the existing checkout. Skip `prepare` and `activate`.
-3. For lab links, check `cairn-lab pending` on each host. Create the [host list](../cairn-local/experiments.md#deployment) before restarting. Earlier installations with built-in hostnames need the same short names in `.local/lab-hosts` to preserve links.
+3. For lab links, check `cairn-lab pending` on each host. Create the [host list](experiments.md#deployment) before restarting. Earlier installations with built-in hostnames need the same short names in `.local/lab-hosts` to preserve links.
 4. Run `systemctl --user daemon-reload` and `systemctl --user restart papers`. Verify the web desk and update existing MCP registrations to the command printed by `.local/bin/cairn-mcp --setup toml`.
 5. If applicable, install the lab client once per shared home, restart the link units and verify `cairn-lab studies` and `cairn-lab pending` on each host.
 
@@ -53,8 +53,8 @@ Cairn keeps the `papers.service` name, URLs under `/papers/`, databases, volumes
 - **Storage.** Keep `~/.local/share/papers/` private. It contains credentials, project metadata, source snapshots, and PDFs. The stack uses the `papers-ce`, `papers-mongo`, `papers-redis`, and `papers-tex` Podman volumes. There is no automatic pruning. Snapshot writes reserve 1 GiB of free space. Keep independent backups on another device in case the disk fails.
 - **Optional ntfy notifications for builds and proposals.** To enable local ntfy notifications, set `topic` in `~/.local/share/papers/config.json` to a 16–64 character topic containing letters, digits, underscores, or hyphens. Restart the service. Only build results and proposal arrivals go to the local ntfy endpoint on port 2586. This channel defaults to off. Experiment and Git alerts use a separate inbox and optional Web Push.
 - **Access.** The gateway checks the Tailscale Serve identity on a user-private Unix socket. All devices share one CE account. The CE port binds to loopback. Keep the service private and only open trusted projects. CE does not isolate individual users' LaTeX builds.
-- **Upgrades.** [editor.go](../editor.go) wraps internal CE HTTP endpoints. After upgrades, check project creation, editing, reconnection, ZIP export, and compilation.
-- **Track Changes.** CE 6.3.4 requests extra change authors even when the module is absent. For active, owned projects the gateway serves an empty array at `GET /project/{id}/changes/users`. The editor still loads the owner and current members from the project model. Remove this handler in [server.go](../server.go) before using a build with native Track Changes support.
+- **Upgrades.** [editor.go](../internal/server/editor.go) wraps internal CE HTTP endpoints. After upgrades, check project creation, editing, reconnection, ZIP export, and compilation.
+- **Track Changes.** CE 6.3.4 requests extra change authors even when the module is absent. For active, owned projects the gateway serves an empty array at `GET /project/{id}/changes/users`. The editor still loads the owner and current members from the project model. Remove this handler in [server.go](../internal/server/server.go) before using a build with native Track Changes support.
 
 ### Stop and unregister
 

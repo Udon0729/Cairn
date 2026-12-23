@@ -1,6 +1,6 @@
 # Cairn workspace guide
 
-[Setup](../README.md#set-up-a-new-host) · [Research exploration](../cairn-local/exploration.md) · [Experiment notebook](../cairn-local/experiments.md) · [Operations](operations.md)
+[Setup](../README.md#set-up-a-new-host) · [Research exploration](exploration.md) · [Experiment notebook](experiments.md) · [Operations](operations.md)
 
 ## Write and review
 
@@ -11,7 +11,7 @@ The **原稿** list links directly to the editor and the latest PDF. Visible row
 Select a title to open manuscript tools and settings side by side. On phones, switch between **原稿の操作** and **原稿設定** in the same dialog. Use the bottom bar to move between the six main sections. Expand **文献を追加** in the library or **実験の操作・関連原稿** in the experiment notebook for more controls.
 
 1. Choose **新規原稿**. Start with a Japanese LuaLaTeX template or an English pdfLaTeX template, or import a trusted ZIP. Select **編集** to open the Overleaf editor. The **Overleaf CE** link opens the full CE project list.
-2. Select a project name or its **…** menu to manage its status, deadline, tags, notes, and optional Overleaf Cloud link. Saving the link only creates a bookmark. Choose **Git 接続を確認** to check read access to that project using the personal Git token on NixOS. The check leaves both manuscripts intact. Open **Git 双方向同期** for [reviewed two-way Git sync](../cairn-local/git-sync.md). Each project has its own explicit file selection and approval. Pulls create a verified new manuscript. Pushes require review and a separate confirmation for every deletion.
+2. Select a project name or its **…** menu to manage its status, deadline, tags, notes, and optional Overleaf Cloud link. Saving the link only creates a bookmark. Choose **Git 接続を確認** to check read access to that project using the personal Git token on NixOS. The check leaves both manuscripts intact. Open **Git 双方向同期** for [reviewed two-way Git sync](git-sync.md). Each project has its own explicit file selection and approval. Pulls create a verified new manuscript. Pushes require review and a separate confirmation for every deletion.
 3. Choose **PDF を生成** on the dashboard to update the page count, TODO count, and citation and typesetting warnings. The editor updates its own preview independently. A failed build leaves the last successful PDF available. Only errors expand automatically. Review items, minor overflow (up to 1 pt) and font information start collapsed. Duplicate messages show their count. These display categories do not change submission rules.
 4. Choose **今すぐ保存** to capture the source and attachments in a ZIP. Cairn also checks for changes on startup and every 30 minutes. Restoring a snapshot creates a separate project. ZIPs exclude CE history, comments, compiler settings, and dashboard notes. Check the main file and compiler after restoring.
 
@@ -50,7 +50,7 @@ The library checks normalized titles, arXiv IDs and DOIs across active and archi
 
 ### alphaXiv and summaries
 
-Use the [alphaXiv MCP integration](../cairn-local/README.md#use-alphaxiv-with-cairn-local) and cairn-local together in one agent session. The agent can search alphaXiv, import selected references and write a research summary to the local record. The alphaXiv tab also accepts pasted search results and links. Candidate extraction runs in the browser. Selecting a candidate fetches its metadata from arXiv.
+Use the [alphaXiv MCP integration](mcp.md#use-alphaxiv-with-cairn-local) and cairn-local together in one agent session. The agent can search alphaXiv, import selected references and write a research summary to the local record. The alphaXiv tab also accepts pasted search results and links. Candidate extraction runs in the browser. Selecting a candidate fetches its metadata from arXiv.
 
 To summarize a browser-created record, enable MCP sharing in its edit dialog. Expand the summary request section to copy a ready-to-use prompt. The agent uses a public paper ID for alphaXiv queries. Local PDF text requires a separate opt-in. The summary appears after the agent saves it and you reopen the record. Cairn runs no background model and stores no alphaXiv token. Review model output against the source.
 
@@ -84,13 +84,13 @@ The agent can list enabled projects, read their text and build reports, and prop
 
 Each preview build uses a disposable offline container with a 100-second time limit. Previews support pLaTeX, pdfLaTeX, LuaLaTeX, and XeLaTeX. They disable shell escape and ignore custom latexmk configuration. Results can differ from CE. Check the main file and build the approved copy in CE before submission. Cairn keeps the preview PDFs locally until you replace the preview, approve the proposal, or dismiss it.
 
-See the [cairn-local guide](../cairn-local/README.md) for client configuration, tool arguments, and troubleshooting.
+See the [cairn-local guide](mcp.md) for client configuration, tool arguments, and troubleshooting.
 
 ## Trace claims and freeze a manuscript
 
 Open **主張・投稿版** from a manuscript, its research theme or a linked study. The owner manages these records. This feature runs locally without scheduled agent calls.
 
-1. In the experiment notebook, link a study to the manuscript. Record the run's [reproduction details](../cairn-local/experiments.md#track-an-evaluation-from-python) before it finishes.
+1. In the experiment notebook, link a study to the manuscript. Record the run's [reproduction details](experiments.md#track-an-evaluation-from-python) before it finishes.
 2. Choose **＋ 主張を登録**. Enter a claim or hypothesis and optionally select a TeX file and paste a unique, literal excerpt from it. Link one or more completed runs or library entries. Write down why the evidence supports the claim. Register separate locations for the abstract and conclusion if both need review.
 3. Review flagged claims first. A new completed run of the same variant in the same study appears as a candidate, even when the conditions differ. Inspect its parameters and score. Select the evidence to keep and confirm your choice. An edited or missing excerpt, a revised or unavailable reference or run, and missing evidence each prompt review. Moving an unchanged excerpt within its file preserves the jump. Archive claims to exclude them from checks.
 4. Use **最新原稿で再照合** after editing. Live experiment updates compare against the latest saved source. Writes recheck CE and reject stale reviews. The preflight report includes a separate claim check. This is a consistency check limited to registered excerpts and outputs marked by Cairn. It cannot infer scientific validity or discover arbitrary unmarked numbers. The timeline combines up to 100 recent notebook revisions, source and PDF versions, latest claim and reviewer updates, and frozen copies.
@@ -101,7 +101,7 @@ Open **主張・投稿版** from a manuscript, its research theme or a linked st
 - Open **研究テーマ** to group manuscripts, experiment studies, references from the Cairn library, deadlines and tasks. Add an assignee and handoff notes to each task. These fields do not dispatch work to agents. Studies linked to a selected manuscript appear automatically. Editing a theme never changes experiment sharing or agent access. Edits from another tab trigger a revision conflict. Archive a theme to keep its history off the active list.
 - In **実験**, select a study and open **条件別グラフ**. Filter by method, conditions or code revision, sort by mean, and expand a bar to open the run evidence. The chart uses completed runs and shows sample SD for comparable seeds. Repeated or unknown seeds and dirty revisions stay separate. The existing LaTeX exporter still requires an explicit selection.
 - Open **査読対応** for a manuscript. Enter a round, reviewer, comment and optional TeX filename. Cairn pins the source at first save. **修正差分** compares it with the current source until you resolve the comment. Resolution requires an answer and pins the comparison target. Reopening makes the target live again. Diff scope is UTF-8 TeX under 1 MiB per file. **回答書を保存** exports the selected round as Markdown and labels unresolved drafts. Only the owner dashboard can change these records.
-- The research inbox also shows [Git change alerts](../cairn-local/git-sync.md#change-alerts) for approved links. All synchronization still requires explicit approval.
+- The research inbox also shows [Git change alerts](git-sync.md#change-alerts) for approved links. All synchronization still requires explicit approval.
 
 ## Check a submission
 
@@ -110,7 +110,7 @@ Open the project details and choose **投稿前チェック**. Personal settings
 ### Submission profiles
 
 1. Create one profile per venue, year, track or paper type, and submission stage. Initial submission, revision, rebuttal and camera-ready are separate stages. Profiles are reusable across projects. Duplicating a profile copies proposed values and clears the stage, evidence and confirmations.
-2. Add each rule with its value, official HTTPS URL, section or page, and a short verbatim excerpt. Use the note for exceptions and scope. Save the draft. An agent can also [send an unverified draft](../cairn-local/README.md#suggest-submission-rules). Review any changes against the previous version before saving.
+2. Add each rule with its value, official HTTPS URL, section or page, and a short verbatim excerpt. Use the note for exceptions and scope. Save the draft. An agent can also [send an unverified draft](mcp.md#suggest-submission-rules). Review any changes against the previous version before saving.
 3. Open the official document and verify the venue, year, track, stage, units and exceptions yourself. Check the boxes for matching rules and confirm the selection. Cairn records your Tailscale identity and confirmation time. A URL alone cannot establish that a rule is official. Drafts and unconfirmed values remain unknown and never determine pass or fail.
 4. Choose the revision from the project and run **PDF を生成してチェック**. Personal thresholds cannot override a profile. For blind review, enter any names or affiliations to look for. A result applies only to the listed conditions. There is no blanket certification of submission readiness.
 
@@ -147,4 +147,4 @@ Use `\ifdefined\PapersAnonymous` or `\ifdefined\PapersCameraReady` in your templ
 
 ## Bring an existing project to Cairn
 
-Follow the [agent migration guide](../cairn-local/migration.md) for Overleaf source exports, Git working trees, local manuscripts and historical experiments. Both MCP clients serve the same read-only guide through `cairn_migration_guide` with no arguments. The [ZIP checker](../cairn-local/verify-migration.py) compares staged files with the downloaded backup offline.
+Follow the [agent migration guide](migration.md) for Overleaf source exports, Git working trees, local manuscripts and historical experiments. Both MCP clients serve the same read-only guide through `cairn_migration_guide` with no arguments. The [ZIP checker](../ops/verify-migration.py) compares staged files with the downloaded backup offline.

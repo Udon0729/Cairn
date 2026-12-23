@@ -5,9 +5,10 @@ root=$PWD
 work=$(mktemp -d)
 trap 'rm -r "$work"' EXIT
 export HOME="$work/home" XDG_RUNTIME_DIR="$work/run" PATH="$work/bin:$PATH"
-mkdir -p "$HOME/.config" "$work"/{bin,run,ops,.local/bin}
-cp ops/{lab-hosts,lab-link,install-lab-client} "$work/ops/"
-cp -r cairn-local sdk "$work/"
+mkdir -p "$HOME/.config" "$work"/{bin,run,docs,ops,.local/bin}
+cp ops/{lab-hosts,lab-link,install-lab-client,verify-migration.py} "$work/ops/"
+cp docs/migration.md "$work/docs/"
+cp -r sdk "$work/"
 cp .local/bin/cairn-mcp "$work/.local/bin/"
 cd "$work"
 printf '%s\n' LAB_USER=fixture LAB_UID=1234 LAB_JUMP=gateway > "$HOME/.config/papers-lab.env"
@@ -25,6 +26,8 @@ printf 'lab-a\nlab-b\n' > .local/lab-hosts
 bash ops/install-lab-client
 grep -qx 'fixture@lab-a' "$HOME/args"
 cmp .local/lab-hosts "$HOME/release/lab-hosts"
+cmp docs/migration.md "$HOME/release/docs/migration.md"
+cmp ops/verify-migration.py "$HOME/release/ops/verify-migration.py"
 cmp "$root/.local/bin/cairn-mcp" "$HOME/release/cairn-mcp"
 export LAB_USER=fixture LAB_UID=1234 LAB_JUMP=gateway
 bash ops/lab-link lab-b

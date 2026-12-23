@@ -1,6 +1,6 @@
 # <img src="public/mark.svg" width="34" alt=""> Cairn
 
-[日本語](README.ja.md) · [Set up a host](#set-up-a-new-host) · [Workspace guide](docs/workspace.md) · [Connect an agent](cairn-local/README.md) · [MIT license](LICENSE)
+[日本語](README.ja.md) · [Set up a host](#set-up-a-new-host) · [Workspace guide](docs/workspace.md) · [Connect an agent](docs/mcp.md) · [MIT license](LICENSE)
 
 **A self-hosted workspace for research questions, experiments and LaTeX manuscripts.**
 
@@ -29,9 +29,9 @@ The interface uses Japanese labels. The same six sections appear in the header o
 | --- | --- |
 | [原稿](docs/workspace.md#write-and-review) | Edit LaTeX in Overleaf CE, compare PDF versions and jump between a PDF and its source with SyncTeX. |
 | [文献](docs/workspace.md#reference-library) | Import a DOI, arXiv record or PDF, search full text and cite a source in a draft. |
-| [探索](cairn-local/exploration.md) | Find new uses for methods, tools, datasets, metrics and observations. |
-| [実験](cairn-local/experiments.md) | Record runs from [Python](cairn-local/experiments.md#track-an-evaluation-from-python), compare conditions and generate LaTeX tables and figures. |
-| [研究](cairn-local/experiments.md#research-dashboard-and-alerts) | Review active runs, missing evidence and results awaiting analysis. |
+| [探索](docs/exploration.md) | Find new uses for methods, tools, datasets, metrics and observations. |
+| [実験](docs/experiments.md) | Record runs from [Python](docs/experiments.md#track-an-evaluation-from-python), compare conditions and generate LaTeX tables and figures. |
+| [研究](docs/experiments.md#research-dashboard-and-alerts) | Review active runs, missing evidence and results awaiting analysis. |
 | [管理](docs/workspace.md#trace-claims-and-freeze-a-manuscript) | Organize research themes, respond to reviewers and freeze a submission with its supporting evidence. |
 
 ## Architecture and scope
@@ -48,13 +48,13 @@ flowchart LR
 
 Cairn is designed for **one owner on NixOS**. The browser connects through Tailscale Serve. All devices share a dedicated [Overleaf Community Edition](https://github.com/overleaf/overleaf) account. Keep the service private and open only trusted projects. See [security and data sharing](SECURITY.md).
 
-The browser works without an agent. Local and lab agents can use the [Model Context Protocol](cairn-local/exploration.md#local-mcp) to plan studies and interpret results. The lab client sees only shared records. Manuscript proposals and [Overleaf Cloud Git sync](cairn-local/git-sync.md) have separate review controls. You or your agent run the experiments. Cairn does not allocate GPUs, schedule jobs or verify the scientific conclusions.
+The browser works without an agent. Local and lab agents can use the [Model Context Protocol](docs/exploration.md#local-mcp) to plan studies and interpret results. The lab client sees only shared records. Manuscript proposals and [Overleaf Cloud Git sync](docs/git-sync.md) have separate review controls. You or your agent run the experiments. Cairn does not allocate GPUs, schedule jobs or verify the scientific conclusions.
 
 ## Set up a new host
 
 For an existing installation, follow the [upgrade instructions](docs/operations.md#upgrade-an-existing-installation). For a new host, enable the Nix CLI and flakes. Install Git, curl, prlimit and Python 3.10+ with SQLite. Use a systemd user session. Rootless Podman needs subordinate UID and GID ranges and the `newuidmap` and `newgidmap` helpers. Sign in to Tailscale and enable HTTPS. Check that ports 18780 and 8446 and the `papers-*` container and volume names are available.
 
-The supplied [user service](ops/papers.service) runs from `~/Projects/papers` and serves Cairn at `/papers/`. Register [`cairn-local`](cairn-local/README.md#register-with-codex) on the owner’s host and [`cairn-lab`](cairn-local/experiments.md#deployment) on connected lab hosts. Both expose tools with the `cairn_` prefix.
+The supplied [user service](ops/papers.service) runs from `~/Projects/papers` and serves Cairn at `/papers/`. Register [`cairn-local`](docs/mcp.md#register-with-codex) on the owner’s host and [`cairn-lab`](docs/experiments.md#deployment) on connected lab hosts. Both expose tools with the `cairn_` prefix.
 
 ```bash
 mkdir -p ~/Projects
@@ -80,7 +80,7 @@ Open `https://<MagicDNS-hostname>:8446/papers/` from a device signed in to the s
 
 ### Try it with a sample question
 
-Open **探索 → 要素を追加**. Enter a tool, its input, capability, limitations and origin. Add a question with **問いを追加** and give it a matching capability tag. Return to the tool to see the question under **転用先の候補**. No lab access or manuscript is required. To bring in your own material, follow the [import guide](cairn-local/migration.md).
+Open **探索 → 要素を追加**. Enter a tool, its input, capability, limitations and origin. Add a question with **問いを追加** and give it a matching capability tag. Return to the tool to see the question under **転用先の候補**. No lab access or manuscript is required. To bring in your own material, follow the [import guide](docs/migration.md).
 
 ## Development and maintenance
 

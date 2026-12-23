@@ -26,10 +26,16 @@ The default suite uses temporary databases, a local Git remote and a stand-in fo
 
 ## Where to make a change
 
-- The root Go package contains the HTTP gateway and application logic. The database schemas live in `schema/`.
-- `cmd/client/` contains the MCP client and SSH relay. Both binaries use `internal/wire/`.
-- `public/` contains the browser UI. Keep interface text in Japanese and check narrow screens.
-- `sdk/` contains the Python experiment client. The import name is `papers`.
-- `ops/` contains deployment and recovery tools. Keep private host lists under `.local/`.
+| Directory | Contents |
+| --- | --- |
+| [cmd](cmd) | Entry points for `cairn-server` and `cairn-mcp`. Build both from the repository root using [ops/build](ops/build). |
+| [internal/server](internal/server) | HTTP gateway, research workflows, Overleaf integration, server tests and [SQLite schemas](internal/server/schema). |
+| [internal/mcp](internal/mcp) | MCP tools, client registration, lab relay and client tests. |
+| [internal/wire](internal/wire) | Shared message types and helpers. |
+| [public](public) | Browser UI. Keep interface text in Japanese and check narrow screens. |
+| [sdk](sdk) | Python experiment client. The import name is `papers`. |
+| [ops](ops) | Deployment, backup and migration utilities. Keep private host lists under `.local/`. |
+| [test](test) | Browser, Python, Git and SSH checks. Go tests live beside the code they cover. |
+| [docs](docs) | User and operator guides. The MCP binary embeds [migration.md](docs/migration.md). |
 
 Run `gofmt` on changed Go files and include a regression test for behavior changes. Check both local and lab permissions when changing sharing. Update the relevant guide and keep the two READMEs aligned. Use fictional examples, including file paths and screenshots.

@@ -12,6 +12,6 @@ Keep credentials, manuscripts, database files, backups, private hostnames and un
 
 - **Browser.** The gateway expects the owner's Tailscale identity on a private Unix socket. Keep the CE port on loopback and use only trusted projects. All devices share a CE account.
 - **Local agents.** Processes running as the owner can reach the local MCP socket. The local agent can access experiments. Review manuscript permissions, library sharing and PDF text access before connecting a model provider.
-- **Lab agents.** A new checkout opens no lab sockets. Each configured host receives the same lab permissions. A shared study includes past revisions. Keep sensitive information out of shared fields. Removing access cannot recall previous copies. See the [lab setup](cairn-local/experiments.md#deployment).
-- **External services.** Metadata imports, optional Web Push, Overleaf Cloud Git and model providers can receive requests outside the host. Check the [Git token setup](cairn-local/git-sync.md) before linking a project.
+- **Lab agents.** A new checkout opens no lab sockets. Each configured host receives the same lab permissions. A shared study includes past revisions. Keep sensitive information out of shared fields. Removing access cannot recall previous copies. See the [lab setup](docs/experiments.md#deployment).
+- **External services.** Metadata imports, optional Web Push, Overleaf Cloud Git and model providers can receive requests outside the host. Check the [Git token setup](docs/git-sync.md) before linking a project.
 - **Storage.** Keep `~/.local/share/papers`, the lab account and the owner's checkout private. Downloaded backup ZIPs contain private data and are unencrypted. See [backup and recovery](docs/operations.md#external-backup-and-recovery).

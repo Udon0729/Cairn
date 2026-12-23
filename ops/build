@@ -4,7 +4,7 @@ cd "$(dirname "$0")"/..
 export CGO_ENABLED=0
 export PATH="$PWD/.local/go/bin:$PATH"
 mkdir -p .local/bin
-go build -trimpath -o .local/bin/cairn-mcp ./cmd/client
-go build -trimpath -o .local/bin/cairn-server .
+go build -trimpath -o .local/bin/cairn-mcp ./cmd/cairn-mcp
+go build -trimpath -o .local/bin/cairn-server ./cmd/cairn-server
 # Keep installed service units and recovery commands working across upgrades.
 ln -sfnT cairn-server .local/bin/papers-server

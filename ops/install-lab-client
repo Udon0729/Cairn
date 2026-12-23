@@ -53,6 +53,6 @@ REMOTE
 )
 # Keep stdin for the tar stream. The quoted remote script has no single quotes.
 [[ $installer != *"'"* ]]
-tar -cf - cairn-local/migration.md cairn-local/verify-migration.py sdk/papers.py -C .local lab-hosts -C bin cairn-mcp | ssh -T -a -o BatchMode=yes -o StrictHostKeyChecking=yes \
+tar -cf - docs/migration.md ops/verify-migration.py sdk/papers.py -C .local lab-hosts -C bin cairn-mcp | ssh -T -a -o BatchMode=yes -o StrictHostKeyChecking=yes \
   -o "ProxyCommand=ssh -a -o BatchMode=yes -o StrictHostKeyChecking=yes -W %h:%p $LAB_JUMP" "$LAB_USER@$host" \
   "test \"\$(hostname -s)\" = '$host' && test \"\$(id -un)\" = '$LAB_USER' && test \"\$(id -u)\" = '$LAB_UID' && cd && bash -c '$installer'"
