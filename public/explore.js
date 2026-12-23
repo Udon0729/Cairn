@@ -8,26 +8,26 @@ const types = {
   data: 'データ',
   metric: '指標',
   observation: '観察',
-  question: '問い',
+  question: '目的',
 }
 const labels = {
   title: '名前',
-  origin: '開発の経緯・出典',
+  origin: '背景・出典',
   input: '入力データ・前提条件',
-  capability: '測定対象・操作できる変数',
-  limits: '限界・副作用',
-  value: '解決の意義と判断への影響',
-  need: '現状の制約',
+  capability: '機能・測定対象',
+  limits: '制約・副作用',
+  value: '期待する成果と用途',
+  need: '必要な機能・データ',
   prior: '先行研究・既存手法の到達点と出典',
   advantage: '組み合わせによる新たな判断基準',
-  baseline: '既存要素を使わない最小の比較手法',
+  baseline: '比較手法（既存要素を使用しない場合）',
   tradeoff: '転用の根拠と追加コスト',
   hypothesis: '仮説',
   prediction: '仮説から予測される差',
   rival: '競合仮説',
   counter: '競合仮説から予測される差',
-  test: '両者を区別する最小の検証',
-  negative: '両仮説が不支持の場合に得られる知見',
+  test: '仮説を判別する最小限の実験',
+  negative: 'どちらの仮説も支持されない場合の解釈',
   assessment: '結果と各予測の一致・不一致',
   uncertainty: '未検証の説明・限界',
   reason: '判断の根拠（自分のみ）',
@@ -39,7 +39,7 @@ const outcome = {
   unclear: '判別できない',
 }
 const sourceKinds = { topic: 'テーマ', ref: '文献', paper: '原稿', study: '実験', claim: '主張' }
-const categories = { parts: '要素', questions: '問い', plans: '検証案' }
+const categories = { parts: '要素', questions: '目的', plans: '検証案' }
 const comparison =
   'prior advantage baseline tradeoff hypothesis prediction rival counter test negative'
 const dialog = $('dialog'),
@@ -123,7 +123,7 @@ const select = (name, label, options, selected = '', required = true) =>
 const tagInput = (v, q = false) =>
   input(
     'tags',
-    (q ? '必要な能力' : '提供する能力') + '（カンマ区切り）',
+    (q ? '必要な機能のタグ' : '機能のタグ') + '（カンマ区切り）',
     v.tags?.join(', '),
     '例　時刻推定, 誤差の局所化',
     1200,
@@ -159,7 +159,7 @@ async function edit(kind, v = {}, seedRun) {
     ...board.inbox.filter((r) => !selected.some((s) => runKey(s) === runKey(r))),
   ]
   const runs = evidence.length
-    ? `<details ${selected.length ? 'open' : ''}><summary>実行の版を根拠として残す</summary><div class="choices">${evidence.map((r) => checkbox('evidence', runKey(r) + ' · ' + { completed: '完了', failed: '失敗', cancelled: '中止' }[r.state], selected.includes(r), runKey(r))).join('')}</div></details>`
+    ? `<details ${selected.length ? 'open' : ''}><summary>根拠とする実験記録とバージョンを選択</summary><div class="choices">${evidence.map((r) => checkbox('evidence', runKey(r) + ' · ' + { completed: '完了', failed: '失敗', cancelled: '中止' }[r.state], selected.includes(r), runKey(r))).join('')}</div></details>`
     : ''
 
   const q = kind === 'question',
@@ -176,35 +176,35 @@ async function edit(kind, v = {}, seedRun) {
       : ''
   const titleField = input(
     'title',
-    q ? '問い' : '要素名',
+    q ? '目的' : '要素名',
     v.title,
-    q ? 'どの区間で字幕の同期が崩れるか？' : '例　音声の区間照合器',
+    q ? '例　字幕と音声の同期誤差を測定する' : '例　音声同期ツール',
     300,
   )
   const access =
     checkbox('shared', v.labStudy ? '本文をローカル MCP と実験の共有先（研究室）に共有する' : '本文をローカル MCP に共有する（関連資料のリンクは非公開）', v.shared) +
-    (v.id ? checkbox('archived', '保管して新しい候補から外す', v.archived) : '')
+    (v.id ? checkbox('archived', 'アーカイブして候補から除外', v.archived) : '')
   const body = v.finding
     ? ''
     : kindSelect +
       titleField +
       input(
         'origin',
-        q ? '研究背景・出典' : labels.origin,
+        labels.origin,
         v.origin ??
           (seedRun
             ? runKey(seedRun) + ' ' + (seedRun.summary || '')
             : source(sourceKey)
               ? labelSource(source(sourceKey))
               : ''),
-        '元の用途・論文・リポジトリ・コードのバージョン',
+        q ? '例　長時間収録の予備実験' : '元の用途・論文・リポジトリ・コードのバージョン',
       ) +
       inputs(q ? 'value need' : 'input capability limits', v) +
       tagInput(v, q) +
       runs +
       `<details ${links.length ? 'open' : ''}><summary>関連資料・実験をリンク</summary><div class="choices">${catalog.map((s) => checkbox('sources', labelSource(s), links.includes(s.key), s.key)).join('') || '資料なし'}</div></details>`
   open(
-    v.finding ? '観察の共有設定' : (q ? '問い' : '要素') + (v.id ? 'を編集' : 'を追加'),
+    v.finding ? '観察の共有設定' : (q ? '目的' : '要素') + (v.id ? 'を編集' : 'を追加'),
     body + access,
     '保存',
     async (x, data) => {
@@ -294,8 +294,8 @@ function list() {
 }
 function intro() {
   return `<div class="intro">${figure('explore')}
- <h2>研究成果の転用先を探索</h2><p>既存の手法やデータを個別に登録します。各要素の転用先と検証する価値を比較できます。</p>
- <div class="actions"><button data-new="method" class="primary">${icon('shapes')}要素を登録</button><button data-new="question">${icon('compass')}問いを登録</button></div></div>`
+ <h2>研究成果の転用先を探索</h2><p>手法やデータを要素として登録し、目的ごとに利用可能な要素を比較します。</p>
+ <div class="actions"><button data-new="method" class="primary">${icon('shapes')}要素を登録</button><button data-new="question">${icon('compass')}目的を登録</button></div></div>`
 }
 function uses(v) {
   return board.plans
@@ -304,7 +304,7 @@ function uses(v) {
         .filter((c) => [c.id, c.other, p.question].includes(v.id))
         .map((c) => {
           const f = related(p).find((f) => f.id === p.finding)
-          return `<article><small>${state(p)} · ${title(c.id)}</small><p>${title(p.question)}　${esc(c.role)}</p><h3>転用先　${title(c.other)}</h3><p>${esc(c.transfer)}</p><p>障壁　${esc(c.obstacle)}</p>
+          return `<article><small>${state(p)} · ${title(c.id)}</small><p>${title(p.question)}　${esc(c.role)}</p><h3>転用先　${title(c.other)}</h3><p>${esc(c.transfer)}</p><p>制約　${esc(c.obstacle)}</p>
  ${f ? `<p>得た知見　${esc(f.reuse[c.id].learned)}</p><p>次の検証　${esc(f.reuse[c.id].next)}</p>` : ''}
  <div class="actions">${goto(p.id, '検証案へ')}${goto(c.other, '転用先を開く')}</div></article>`
         }),
@@ -337,8 +337,8 @@ function itemDetail(v) {
  ${
    v.archived
      ? ''
-     : `<section class="matches"> <div class="actions">${questions().length >= 2 && parts().length ? `<button data-act="compose" class="primary">${icon('git-fork')}検証案を作成</button>` : '<p>転用先の比較には要素1件と異なる問い2件が必要です。</p>'}
- ${!parts().length ? '<button data-new="method">要素を追加</button>' : ''}<button data-new="question">別の問いを追加</button></div><h3>${q ? '利用可能な要素' : '転用先の候補'}<small>${rows.length} 件</small></h3>
+     : `<section class="matches"> <div class="actions">${questions().length >= 2 && parts().length ? `<button data-act="compose" class="primary">${icon('git-fork')}検証案を作成</button>` : '<p>転用先を比較するには、要素を1件以上、目的を2件以上登録してください。</p>'}
+ ${!parts().length ? '<button data-new="method">要素を追加</button>' : ''}<button data-new="question">別の目的を追加</button></div><h3>${q ? '利用可能な要素' : '転用先の候補'}<small>${rows.length} 件</small></h3>
 </section>`
  }
  ${history ? `<section><h3>用途と検証の履歴</h3>${history}</section>` : ''}`
@@ -348,7 +348,7 @@ function itemDetail(v) {
       rows,
       12,
       ({ item: i, common, missing, complements }) => `<article>${goto(i.id, esc(i.title))}
- <p>${esc(q ? i.capability : i.need)}</p><small>${esc(q ? i.limits : i.value)}</small><div class="chips">${tags(common) || '<small>共通の能力なし</small>'}${missing.length ? `<small>不足　${esc(missing.join('・'))}</small>` : ''}</div>${Object.entries(
+ <p>${esc(q ? i.capability : i.need)}</p><small>${esc(q ? i.limits : i.value)}</small><div class="chips">${tags(common) || '<small>共通タグなし</small>'}${missing.length ? `<small>不足　${esc(missing.join('・'))}</small>` : ''}</div>${Object.entries(
    complements,
  )
    .map(
@@ -389,8 +389,8 @@ async function compose(v) {
   const options = qs.map((i) => [i.id, i.title])
   const roleFields = (
     i,
-  ) => `${input('role' + i, 'この問いでの役割')}${select('other' + i, 'この要素単独で検証する別の問い', options)}
- ${input('transfer' + i, '別の問いへの転用方法')}${input('obstacle' + i, '転用時に失われる条件・障壁')}`
+  ) => `${input('role' + i, 'この検証での役割')}${select('other' + i, '転用先（この要素を単独で使用）', options)}
+ ${input('transfer' + i, '転用方法')}${input('obstacle' + i, '転用時の制約')}`
   const choices = assets
     .map(
       (a, i) =>
@@ -399,13 +399,13 @@ async function compose(v) {
     .join('')
   open(
     '検証案を作成',
-    select('question', '主となる問い', options, initial) +
+    select('question', '検証の目的', options, initial) +
       studySelector(b, true) +
       '<p id="needs"></p><h3>要素ごとの役割と転用先</h3>' +
       choices +
-      '<h3>検証する価値</h3>' +
+      '<h3>既存手法との比較</h3>' +
       inputs('prior advantage baseline tradeoff') +
-      '<h3>予測を分ける</h3>' +
+      '<h3>仮説と予測</h3>' +
       inputs('hypothesis prediction rival counter test negative') +
       '<small>実験を選択すると保存時に実行計画を作成できます。この画面で作成した検証案は初期状態では非公開です。</small>',
     '検証案を保存',
@@ -458,7 +458,7 @@ async function compose(v) {
       current.value +
       '　' +
       current.need +
-      '　不足する能力　' +
+      '　不足する機能　' +
       (current.tags.filter((t) => !covered.has(t)).join('・') || 'なし')
   }
   $('dialog form').onchange = update
@@ -490,8 +490,8 @@ async function planDetail(p, seq) {
   detail.innerHTML = `<div class="eyebrow">${state(p)} · ${author(p)} · ${date(p.updated)}<button data-act="share">${p.shared ? '共有設定' : '非公開'}</button></div><h2>${esc(original(p.question).title)}</h2>
  ${p.changed ? '<p class="alert">元の記録に更新があります。' + (ctx ? '実験を割り当てた時点の版を表示中です。' : '最新の記録から再検討してください。') + '</p>' : ''}
  ${describe(p.question)}${facts(p, 'prior advantage baseline tradeoff')}
- <section><h3>要素と別の用途</h3>${p.parts.map((c) => `<article>${describe(c.id)}<p>役割　${esc(c.role)}</p>${describe(c.other)}<p>転用　${esc(c.transfer)}</p><p>障壁　${esc(c.obstacle)}</p></article>`).join('')}</section>
- <section><h3>競合する説明と予測</h3>${facts(p, 'hypothesis rival prediction counter test negative')}</section>
+ <section><h3>要素の役割と転用先</h3>${p.parts.map((c) => `<article>${describe(c.id)}<p>役割　${esc(c.role)}</p>${describe(c.other)}<p>転用　${esc(c.transfer)}</p><p>制約　${esc(c.obstacle)}</p></article>`).join('')}</section>
+ <section><h3>仮説と予測</h3>${facts(p, 'hypothesis rival prediction counter test negative')}</section>
  ${p.reason ? `<p>判断の根拠　${esc(p.reason)}</p>` : ''}
  <div class="actions">${p.state === 'pending' && !p.changed ? '<button class="primary" data-act="bind">実験を割り当てる</button>' : ''}${goto(p.seed, '起点に戻る')}</div>
  ${
@@ -518,7 +518,7 @@ function interpret(p, ctx, original) {
   const targets = p.parts
     .map(
       (c, i) =>
-        `<h3>${esc(original(c.id).title)} → ${esc(original(c.other).title)}</h3><p>${esc(c.transfer)}　${esc(c.obstacle)}</p>${input('learned' + i, 'この要素について分かったこと', draft?.reuse[c.id].learned)}${input('next' + i, '別の用途で次に試す検証', draft?.reuse[c.id].next)}`,
+        `<h3>${esc(original(c.id).title)} → ${esc(original(c.other).title)}</h3><p>${esc(c.transfer)}　${esc(c.obstacle)}</p>${input('learned' + i, 'この要素に関する知見', draft?.reuse[c.id].learned)}${input('next' + i, '転用先での検証方法', draft?.reuse[c.id].next)}`,
     )
     .join('')
   open(
@@ -573,7 +573,7 @@ async function bind(p) {
   open(
     '実験を割り当てる',
     studySelector(b, false) +
-      '<small>選んだ実験にこの検証案を固定します。結果が届いたら、次の計画や図表作成の前に解釈を記録します。</small>' +
+      '<small>選択した実験にこの検証案を割り当てます。結果の登録後は、次の実行計画や図表を作成する前に結果の解釈を記録してください。</small>' +
       create,
     '実験を割り当てる',
     async (x) => (await call('bind', { ...ref(p), token: b.token, ...target(b, x.study) })).id,
@@ -706,7 +706,7 @@ document.addEventListener('click', async (e) => {
         open(
           '検証案の共有',
           checkbox('shared', labAuthor(p) ? '検証案をローカル MCP と実験の共有先（研究室）に共有する' : '検証案と過去の共有コメントをローカル MCP に共有する', p.shared) +
-            '<small>関連する問いと要素の当時の版と最新版の両方に共有許可が必要です。判断の根拠は非公開です。</small>',
+            '<small>目的と要素は、検証案で参照した版と最新版の両方で共有を許可してください。判断の根拠は非公開です。</small>',
           '保存',
           async (x) => (await call('share-plan', { ...ref(p), shared: !!x.shared })).id,
         )

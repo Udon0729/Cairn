@@ -106,10 +106,10 @@ function edit(s) {
   modal(
     s ? '共有と原稿の設定' : '新規実験',
     `<form>
- ${s ? '' : '<label>実験 ID<input name="study" required pattern="[a-z0-9][a-z0-9_\\-]{0,63}" placeholder="例　asr-dev-1"></label><label>検証する問い<input required name="question" maxlength="500" placeholder="例　雑音除去で認識誤りは減るか？"></label><label>データセット・分割<input required name="dataset" maxlength="250" placeholder="例　LibriSpeech dev-other"></label><label>主指標<input required name="metric" maxlength="80" placeholder="例　WER"></label><label>単位（任意）<input name="unit" maxlength="30" placeholder="例　%"></label><small>比較基準を揃えるため、作成後に問い・データ・主指標を変更する場合は実験を分けてください。</small><label class="check"><input name="exploration" type="checkbox" checked>検証案と結果の解釈を記録する</label><small>探索で検証案を設定と実行を計画できます。既存の記録だけを取り込む場合は外せます。</small>'}
+ ${s ? '' : '<label>実験 ID<input name="study" required pattern="[a-z0-9][a-z0-9_\\-]{0,63}" placeholder="例　asr-dev-1"></label><label>検証内容<input required name="question" maxlength="500" placeholder="例　雑音除去が単語誤り率に与える影響"></label><label>データセット・分割<input required name="dataset" maxlength="250" placeholder="例　LibriSpeech dev-other"></label><label>主指標<input required name="metric" maxlength="80" placeholder="例　WER"></label><label>単位（任意）<input name="unit" maxlength="30" placeholder="例　%"></label><small>検証内容・データセット・主指標を変更する場合は、新規実験を作成してください。</small><label class="check"><input name="exploration" type="checkbox" checked>検証案と結果の解釈を記録する</label><small>実行を計画する前に「探索」で検証案を設定してください。既存の記録のみを登録する場合はチェックを外せます。</small>'}
  <label>関連する原稿<select name="project">${options(s ? s.project : project.value, '未指定')}</select></label>
  <label class="check"><input name="lab" type="checkbox" ${s?.lab ? 'checked' : ''}>研究室の Agent と共有</label>
- <small>実験記録と履歴はローカル MCP から利用できます。共有すると 設定したすべての研究室ホスト からも閲覧・更新できます。原稿の内容や名前は共有されません。</small>
+ <small>実験記録と履歴はローカル MCP から利用できます。共有を有効にすると、設定済みの全研究室ホストからも閲覧・更新できます。原稿の内容や名前は共有されません。</small>
  <button class="primary">${s ? '保存' : '実験を作成'}</button></form>`,
   )
   $('#sheet form').onsubmit = async (e) => {
@@ -221,7 +221,7 @@ async function updateStudy(token) {
   selected = id
   if (!data) {
     if (!$('#first'))
-      board.innerHTML = `<div class="paper empty">${figure('experiments')}<h2>実験の登録</h2><p>研究課題と評価指標を登録すると手法や seed ごとの結果を比較できます。</p><button id="first">実験を作成</button></div>`
+      board.innerHTML = `<div class="paper empty">${figure('experiments')}<h2>実験の登録</h2><p>検証内容と評価指標を登録し、手法や乱数シードごとに結果を比較します。</p><button id="first">実験を作成</button></div>`
     current = null
     return
   }
@@ -238,7 +238,7 @@ function render() {
   board.innerHTML = `<div class="paper caption">
  <div class="kicker2">${icon('flask-conical')}${s.study} · ${s.lab ? '研究室と共有' : 'NixOS のみ'}<button id="edit" class="icon" aria-label="共有と原稿の設定">${icon('settings-2')}</button></div>
  <h2>${esc(s.question)}</h2><div class="description"><span><small>データ</small>${esc(s.dataset)}</span><span><small>主指標</small>${esc(s.metric + ' ' + s.unit)}</span></div>
- <a class="discovery" href="explore.html?study=${s.study}">${icon('compass')}${{ proposal: '探索で検証案を設定', active: '検証案を開く', interpret: '結果を解釈して転用先を確認', recorded: '観察と次の問いを開く' }[s.gate] || 'この実験から別の用途を探す'} ↗</a>
+ <a class="discovery" href="explore.html?study=${s.study}">${icon('compass')}${{ proposal: '探索で検証案を設定', active: '検証案を開く', interpret: '結果を解釈して転用先を確認', recorded: '観察結果と転用先を表示' }[s.gate] || '実験成果の転用先を検討'} ↗</a>
  <button class="disclosure" aria-expanded="false" aria-controls="studyTools">実験の操作・関連原稿</button>
  <div class="actions" id="studyTools"><button id="guide" class="primary">${icon('clipboard')}Agent への指示</button><button id="plot">条件別グラフ</button><button id="publish">${icon('chart-no-axes-combined')}図表を作成</button><button id="handoff">サマリー</button><button id="plan">実行を計画</button>${p ? '<a class="btn" href="./?detail=' + p.id + '">' + icon('notebook-tabs') + esc(p.name) + '</a><a class="btn" href="projects.html?tab=evidence&project=' + p.id + '">主張・投稿版</a>' : ''}</div></div>
  <div class="filters"><input type="search" aria-label="表示中の実行を検索" placeholder="実行を検索" id="query"><select aria-label="状態" id="state"><option value="">全状態</option>${Object.entries(

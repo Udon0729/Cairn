@@ -80,7 +80,7 @@ Open `https://<MagicDNS-hostname>:8446/papers/` from a device signed in to the s
 
 ### Try it with a sample question
 
-Open **探索 → 要素を追加**. Enter a tool, its input, capability, limitations and origin. Add a question with **問いを追加** and give it a matching capability tag. Return to the tool to see the question under **転用先の候補**. No lab access or manuscript is required. To bring in your own material, follow the [import guide](docs/migration.md).
+Open **探索 → 要素を追加**. Enter a tool, its input, capability, limitations and origin. Use **目的を追加** to specify an objective and give it a matching capability tag. Return to the tool to see the objective under **転用先の候補**. No lab access or manuscript is required. To bring in your own material, follow the [import guide](docs/migration.md).
 
 ## Development and maintenance
 

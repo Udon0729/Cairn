@@ -42,11 +42,11 @@ func concept(x M) M {
 	tags, seen := A{}, M{}
 	for _, t := range distinct(x["tags"], 20) {
 		tag := canonicalText(text(M{"tag": t}, "tag", 60, true))
-		Check(!Has(seen, tag), "能力の重複")
+		Check(!Has(seen, tag), "タグが重複しています")
 		seen[tag] = true
 		tags = append(tags, tag)
 	}
-	Check(len(tags) > 0, "必要な能力・提供する能力を指定してください")
+	Check(len(tags) > 0, "機能のタグを1件以上指定してください")
 	v["tags"] = tags
 	return v
 }
@@ -410,7 +410,7 @@ func (d db) propose(x M, actor string, g *explorationIndex) M {
 	shared := actor != "web"
 	pin := func(id string, question bool) M {
 		v := nodes[id]
-		Check(v != nil && v["archived"] != true && (v["kind"] == "question") == question, "問いと要素を確認してください")
+		Check(v != nil && v["archived"] != true && (v["kind"] == "question") == question, "目的と要素を確認してください")
 		pins[id] = v["rev"]
 		shared = shared && v["shared"] == true
 		return v
@@ -427,7 +427,7 @@ func (d db) propose(x M, actor string, g *explorationIndex) M {
 		Check(!Has(pins, id), "要素が重複しています")
 		pin(id, false)
 		alt := pin(other, true)
-		Check(canonicalText(S(alt, "title")) != canonicalText(S(main, "title")), "各要素について別の問いへの転用を検討してください")
+		Check(canonicalText(S(alt, "title")) != canonicalText(S(main, "title")), "転用先には「検証の目的」と異なる項目を選択してください")
 		transfer := canonicalText(S(part, "transfer"))
 		Check(!Has(transfers, transfer), "要素ごとに異なる転用方法を記録してください")
 		transfers[transfer] = true
@@ -506,7 +506,7 @@ func (d db) interpret(p, x M, actor string) M {
 		fields(result, "learned next")
 		reuse[id] = reasons(result, "learned next")
 		next := canonicalText(S(Obj(reuse[id]), "next"))
-		Check(!Has(used, next) && next != canonicalText(S(part, "transfer")) && next != canonicalText(S(p, "test")), "各要素の転用を確かめる次の検証を個別に記録してください")
+		Check(!Has(used, next) && next != canonicalText(S(part, "transfer")) && next != canonicalText(S(p, "test")), "転用先での検証方法を要素ごとに記録してください")
 		used[next] = true
 	}
 	v := concept(Merge(x, M{"kind": "observation", "origin": "実験 " + S(p, "study")}))
